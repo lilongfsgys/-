@@ -1,0 +1,306 @@
+<!DOCTYPE html> 
+<html lang="zh-CN"> 
+<head> 
+    <meta charset="UTF-8"> 
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+    <title>胖猫陪学 - 专注养成</title> 
+    <style> 
+        :root { 
+            --bg-color: #fdf6e3; 
+            --main-gradient: linear-gradient(90deg, #ff7e5f, #feb47b, #86a8e7, #91eae4); 
+        } 
+ 
+        body { 
+            margin: 0; 
+            background: var(--bg-color); 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            font-family: "Microsoft YaHei", sans-serif; 
+            overflow: hidden; 
+        } 
+ 
+        /* 手机外壳容器 */ 
+        .phone-shell { 
+            width: 375px; 
+            height: 720px; 
+            background: #fff; 
+            border: 10px solid #333; 
+            border-radius: 45px; 
+            position: relative; 
+            display: flex; 
+            flex-direction: column; 
+            overflow: hidden; 
+            box-shadow: 0 25px 60px rgba(0,0,0,0.2); 
+        } 
+ 
+        /* 顶部渐变色格言 */ 
+        .motto-area { 
+            padding: 45px 25px 15px; 
+            text-align: center; 
+            min-height: 80px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+        } 
+        .gradient-text { 
+            font-weight: 900; 
+            font-size: 18px; 
+            line-height: 1.4; 
+            background: var(--main-gradient); 
+            background-size: 200% auto; 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+            animation: shine 4s linear infinite; 
+        } 
+ 
+        @keyframes shine { 
+            to { background-position: 200% center; } 
+        } 
+ 
+        /* 计时器显示 */ 
+        .timer-container { 
+            text-align: center; 
+            padding: 10px 0; 
+        } 
+        .time-display { 
+            font-size: 64px; 
+            font-weight: 800; 
+            color: #444; 
+            font-variant-numeric: tabular-nums; 
+        } 
+ 
+        /* 猫咪展示区 - 大图切割核心逻辑 */ 
+        .cat-display { 
+            flex: 1; 
+            position: relative; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            align-items: center; 
+        } 
+ 
+        .cat-window { 
+            width: 180px; /* 显示窗口宽度 */ 
+            height: 220px; /* 显示窗口高度 */ 
+            overflow: hidden; 
+            position: relative; 
+            border-radius: 20px; 
+            animation: breathe 3s ease-in-out infinite; 
+        } 
+ 
+        .cat-atlas { 
+            width: 600px; /* 缩放整张 6 猫大图的宽度 */ 
+            position: absolute; 
+            /* 定位到第一只猫 (暹罗猫) 的位置 */ 
+            left: -15px; 
+            top: -10px; 
+            pointer-events: none; 
+        } 
+ 
+        @keyframes breathe { 
+            0%, 100% { transform: scale(1) translateY(0); } 
+            50% { transform: scale(1.05) translateY(-10px); } 
+        } 
+ 
+        /* 状态条 */ 
+        .stats-box { 
+            width: 220px; 
+            margin-top: 20px; 
+            background: rgba(0,0,0,0.03); 
+            padding: 15px; 
+            border-radius: 20px; 
+        } 
+        .progress-bg { 
+            width: 100%; 
+            height: 12px; 
+            background: #eee; 
+            border-radius: 10px; 
+            overflow: hidden; 
+        } 
+        #progress-fill { 
+            width: 30%; 
+            height: 100%; 
+            background: linear-gradient(90deg, #f6d365 0%, #fda085 100%); 
+            transition: width 0.8s ease; 
+        } 
+ 
+        /* 底部导航 */ 
+        .action-bar { 
+            display: grid; 
+            grid-template-columns: repeat(4, 1fr); 
+            padding: 15px 10px 30px; 
+            background: #fff; 
+            border-top: 1px solid #f0f0f0; 
+        } 
+        .action-btn { 
+            background: none; border: none; 
+            display: flex; flex-direction: column; align-items: center; 
+            cursor: pointer; 
+        } 
+        .icon-circle { 
+            width: 50px; height: 50px; 
+            border: 2px solid #f0e6d2; border-radius: 50%; 
+            display: flex; justify-content: center; align-items: center; 
+            font-size: 24px; margin-bottom: 5px; 
+        } 
+        .action-btn span { font-size: 12px; color: #777; font-weight: bold; } 
+         
+        .control-btn { 
+            background: #333; color: white; border: none; 
+            padding: 8px 25px; border-radius: 20px; 
+            font-weight: bold; cursor: pointer; 
+        } 
+    </style> 
+</head> 
+<body> 
+ 
+<div class="phone-shell"> 
+    <div class="motto-area"> 
+        <div id="motto" class="gradient-text">正在加载格言...</div> 
+    </div> 
+ 
+    <div class="timer-container"> 
+        <div id="encourage" style="font-size:12px; color:#ff6b6b; font-weight:bold; margin-bottom:5px;">专注中，猫咪在陪你</div> 
+        <div class="time-display" id="timeDisplay">25:00</div> 
+        <button class="control-btn" id="timerBtn" onclick="toggleTimer()">开始专注</button> 
+    </div> 
+ 
+    <div class="cat-display"> 
+        <div class="cat-window"> 
+            <img class="cat-atlas" src="da734dfcd3e8d20d228ae6555e1e65f3.png" alt="猫咪角色"> 
+        </div> 
+        
+        <div class="stats-box"> 
+            <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:5px; color:#666;"> 
+                <span>圆润度</span> 
+                <span id="fatnessVal">30%</span> 
+            </div> 
+            <div class="progress-bg"> 
+                <div id="progress-fill"></div> 
+            </div> 
+            <div id="foodStock" style="font-size: 11px; color: #999; margin-top: 8px; text-align: right;">📦 猫粮：50g</div> 
+        </div> 
+    </div> 
+ 
+    <div class="action-bar"> 
+        <button class="action-btn" onclick="feed()"> 
+            <div class="icon-circle">🍚</div> 
+            <span>喂饭</span> 
+        </button> 
+        <button class="action-btn" onclick="play()"> 
+            <div class="icon-circle">🧶</div> 
+            <span>玩耍</span> 
+        </button> 
+        <button class="action-btn" onclick="alert('洗个热水澡喵！')"> 
+            <div class="icon-circle">🛁</div> 
+            <span>洗澡</span> 
+        </button> 
+        <button class="action-btn" onclick="alert('解锁新猫咪需要 500g 猫粮！')"> 
+            <div class="icon-circle">🔒</div> 
+            <span>解锁</span> 
+        </button> 
+    </div> 
+</div> 
+ 
+<script> 
+// --- 100 句格言库 --- 
+const mottos = [ 
+    "不积跬步，无以至千里。", "每一个不曾起舞的日子，都是对生命的辜负。", "你的日积月累，早晚会成为别人的望尘莫及。", 
+    "乾坤未定，你我皆是黑马。", "万物皆有裂痕，那是光照进来的地方。", "所谓光辉岁月，是无人问津时你对梦想的偏执。", 
+    "星光不问赶路人，时光不负有心人。", "哪怕房檐低矮，也要侧身而过，不卑不亢。", "唯有热爱，可抵岁月漫长。", 
+    "种一棵树最好的时间是十年前，其次是现在。", "你要悄悄努力，然后惊艳所有人。", "所有的好运，都是努力堆积的补偿。", 
+    "路虽远，行则将至；事虽难，做则必成。", "把努力当成一种习惯，而不是一时的热血。", "你要变得足够优秀，才能接住那突如其来的惊喜。", 
+    "不要在该奋斗的年纪选择安逸。", "生活原本沉闷，但跑起来就会有风。", "满怀希望，就会所向披靡。", 
+    "成功只有一种，按自己的方式度过一生。", "你若盛开，清风自来。", "凡是过往，皆为序章。", 
+    "世界这么大，你要去看看。", "别在最能吃苦的年纪选择了安逸。", "生活不止眼前的苟且，还有诗和远方。", 
+    "与其抱怨黑暗，不如提灯前行。", "追光的人，终会身披光芒。", "既然选择了远方，便只顾风雨兼程。", 
+    "逆风的方向，更适合飞翔。", "不要因为走得太远，就忘了为什么出发。", "时间是最公平的，它给勤奋者留下硕果。", 
+    "所谓天才，不过是把别人喝咖啡的时间用在了学习上。", "心之所向，素履以往。", "愿你历尽千帆，归来仍是少年。", 
+    "如果你不去采取行动，那么你的梦想永远只是梦想。", "最困难的时候，就是距离成功不远了。", "生命不息，奋斗不止。", 
+    "人生没有彩排，每一天都是现场直播。", "靠山山会倒，靠人人会跑，只有自己最可靠。", "只要心态是阳光的，生活就没有雨天。", 
+    "志之所趋，无远弗届。", "青出于蓝而胜于蓝。", "长风破浪会有时，直挂云帆济沧海。", 
+    "天行健，君子以自强不息。", "大鹏一日同风起，扶摇直上九万里。", "锲而舍之，朽木不折；锲而不舍，金石可镂。", 
+    "不飞则已，一飞冲天；不鸣则已，一鸣惊人。", "千磨万击还坚劲，任尔东西南北风。", "宝剑锋从磨砺出，梅花香自苦寒来。", 
+    "书山有路勤为径，学海无涯苦作舟。", "少壮不努力，老大徒伤悲。", "黑发不知勤学早，白首方悔读书迟。", 
+    "业精于勤荒于嬉，行成于思毁于随。", "读书破万卷，下笔如有神。", "温故而知新，可以为师矣。", 
+    "敏而好学，不耻下问。", "学而不思则罔，思而不学则殆。", "三人行，必有我师焉。", 
+    "莫等闲，白了少年头，空悲切。", "老当益壮，宁移白首之心。", "丈夫志四海，万里犹比邻。", 
+    "穷且益坚，不坠青云之志。", "欲穷千里目，更上一层楼。", "会当凌绝顶，一览众山小。", 
+    "纸上得来终觉浅，绝知此事要躬行。", "博学之，审问之，慎思之，明辨之，笃行之。", "忧劳可以兴国，逸豫可以亡身。", 
+    "采得百花成蜜后，为谁辛苦为谁甜。", "此地无银三百两。", "百尺竿头，更进一步。", 
+    "山重水复疑无路，柳暗花明又一村。", "沉舟侧畔千帆过，病树前头万木春。", "位卑未敢忘忧国。", 
+    "先天下之忧而忧，后天下之乐而乐。", "人生自古谁无死，留取丹心照汗青。", "宁可玉碎，不能瓦全。", 
+    "路漫漫其修远兮，吾将上下而求索。", "它山之石，可以攻玉。", "精诚所至，金石为开。", 
+    "不入虎穴，焉得虎子。", "失之东隅，收之桑榆。", "塞翁失马，焉知非福。", 
+    "工欲善其事，必先利其器。", "读书百遍，其义自见。", "己所不欲，勿施于人。", 
+    "人无远虑，必有近忧。", "言必信，行必果。", "君子忧道不忧贫。", 
+    "君子坦荡荡，小人长戚戚。", "生于忧患，死于安逸。", "得道多助，失道寡助。", 
+    "天时不如地利，地利不如人和。", "富贵不能淫，贫贱不能移，威武不能屈。", "老吾老以及人之老，幼吾幼以及人之幼。", 
+    "水能载舟，亦能覆舟。", "往者不可谏，来者犹可追。", "一日三省吾身。", 
+    "学然后知不足，教然后知困。", "如切如磋，如琢如磨。", "知之为知之，不知为不知。", 
+    "敏而好学，不耻下问。", "人而无信，不知其可也。" 
+]; 
+ 
+// --- 逻辑控制 --- 
+let food = 50; 
+let fatness = 30; 
+let timerSeconds = 1500; 
+let timerInterval = null; 
+ 
+// 初始化 
+document.getElementById('motto').innerText = mottos[Math.floor(Math.random() * mottos.length)]; 
+ 
+function toggleTimer() { 
+    const btn = document.getElementById('timerBtn'); 
+    if (timerInterval) { 
+        clearInterval(timerInterval); 
+        timerInterval = null; 
+        btn.innerText = "继续专注"; 
+    } else { 
+        timerInterval = setInterval(updateTime, 1000); 
+        btn.innerText = "暂停计时"; 
+    } 
+} 
+ 
+function updateTime() { 
+    if (timerSeconds <= 0) { 
+        clearInterval(timerInterval); 
+        alert("专注完成！获得猫粮 +20g"); 
+        food += 20; 
+        updateUI(); 
+        return; 
+    } 
+    timerSeconds--; 
+    let m = Math.floor(timerSeconds / 60); 
+    let s = timerSeconds % 60; 
+    document.getElementById('timeDisplay').innerText = `${m < 10 ? '0'+m : m}:${s < 10 ? '0'+s : s}`; 
+} 
+ 
+function feed() { 
+    if (food >= 10) { 
+        food -= 10; 
+        fatness = Math.min(100, fatness + 5); 
+        updateUI(); 
+    } else { 
+        alert("猫粮不足，快去学习赚取吧！"); 
+    } 
+} 
+ 
+function play() { 
+    const window = document.querySelector('.cat-window'); 
+    window.style.animation = "none"; 
+    setTimeout(() => window.style.animation = "breathe 0.4s infinite", 10); 
+    setTimeout(() => window.style.animation = "breathe 3s ease-in-out infinite", 1500); 
+} 
+ 
+function updateUI() { 
+    document.getElementById('foodStock').innerText = `📦 猫粮：${food}g`; 
+    document.getElementById('fatnessVal').innerText = fatness + "%"; 
+    document.getElementById('progress-fill').style.width = fatness + "%"; 
+} 
+</script> 
+ 
+</body> 
+</html>
